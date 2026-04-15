@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoanApp – Smart Loan Approval System</title>
+  <meta name="description" content="Apply for loans online with AI-powered rule engine evaluation and transparent admin review. Fast, fair, and secure." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .process-step { display: flex; align-items: flex-start; gap: 20px; padding: 20px 0; }
+    .process-num {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--grad-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+      box-shadow: var(--shadow-primary);
+    }
+    .process-connector { width: 2px; height: 30px; background: var(--border); margin-left: 23px; }
+    .stats-band { background: var(--bg-surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 48px 0; }
+    .stat-band-item { text-align: center; }
+    .stat-band-value { font-size: 2.8rem; font-weight: 800; font-family: 'Outfit', sans-serif; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-band-label { color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px; }
+    .cta-section { background: var(--grad-hero); padding: 80px 0; text-align: center; border-top: 1px solid var(--border); }
+  </style>
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:28px;height:28px;stroke:url(#g1)">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+          <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+          <line x1="12" y1="12" x2="12" y2="16"></line>
+          <line x1="10" y1="14" x2="14" y2="14"></line>
+        </svg>
+        LoanApp
+      </a>
+      <div class="nav-links">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#process" class="nav-link">How It Works</a>
+        <a href="auth.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="auth.html?mode=register" class="btn btn-primary btn-sm">Get Started</a>
+      <button id="theme-toggle" class="btn btn-ghost" style="padding:10px; border-radius:50%; margin-left: 10px; display:inline-flex; align-items:center; justify-content:center;"></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span></span> Rule Engine Powered · Admin Verified Decisions
+        </div>
+        <h1 class="hero-title">
+          Smart Loan Approval<br/>
+          <span class="gradient-text">Powered by Rules & Humans</span>
+        </h1>
+        <p class="hero-subtitle">
+          Apply for a loan in minutes. Our intelligent rule engine evaluates your eligibility instantly across 5 key parameters—with final approval by our expert admin team.
+        </p>
+        <div class="hero-cta">
+          <a href="auth.html?mode=register" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            Apply Now — It's Free
+          </a>
+          <a href="#process" class="btn btn-outline btn-lg">See How It Works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Band -->
+  <div class="stats-band">
+    <div class="container">
+      <div class="grid grid-4">
+        <div class="stat-band-item"><div class="stat-band-value">5</div><div class="stat-band-label">Rule Checks (Parallel)</div></div>
+        <div class="stat-band-item"><div class="stat-band-value">100%</div><div class="stat-band-label">Admin Controlled Decisions</div></div>
+        <div class="stat-band-item"><div class="stat-band-value">1–2s</div><div class="stat-band-label">Govt. Verification Speed</div></div>
+        <div class="stat-band-item"><div class="stat-band-value">Secure</div><div class="stat-band-label">JWT Authenticated</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features" style="padding: 80px 0;">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Core Modules</div>
+        <h2 class="section-title">Everything You Need in One System</h2>
+        <p class="section-subtitle">5 integrated modules working together for transparent, fair loan processing.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="feature-card">
+          <div class="feature-icon"></div>
+          <h3 class="feature-title">Parallel Rule Engine</h3>
+          <p class="feature-desc">All 5 eligibility criteria (credit score, income, age, existing loans, govt. status) evaluated simultaneously—no sequential delays.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏛️</div>
+          <h3 class="feature-title">Govt. Mock Verification</h3>
+          <p class="feature-desc">Identity verified against a mock government database with real reference IDs, simulating an actual UIDAI/PAN verification API.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👨‍💼</div>
+          <h3 class="feature-title">Admin Final Decision</h3>
+          <p class="feature-desc">Real-world approach: admins review all data, rule results, and suggestions before making the final approve/reject decision.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"></div>
+          <h3 class="feature-title">Loan Calculator</h3>
+          <p class="feature-desc">Accurate EMI calculation using the reducing balance formula, with interest rates based on credit score and loan amount.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔔</div>
+          <h3 class="feature-title">Dashboard Notifications</h3>
+          <p class="feature-desc">Real-time status updates displayed directly in your dashboard—no email or SMS needed. Always know where your application stands.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3 class="feature-title">Secure & Transparent</h3>
+          <p class="feature-desc">JWT authentication, bcrypt password hashing, and complete audit trail of every step from submission to final decision.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="process" style="padding: 80px 0; background: var(--bg-surface);">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">System Flow</div>
+        <h2 class="section-title">How Your Loan Gets Processed</h2>
+      </div>
+      <div style="max-width: 600px; margin: 0 auto;">
+        <div class="process-step">
+          <div class="process-num">1</div>
+          <div><h4 style="margin-bottom:4px;">Register & Login</h4><p class="text-secondary text-sm">Create your account securely. Your data is protected with bcrypt encryption.</p></div>
+        </div>
+        <div class="process-connector"></div>
+        <div class="process-step">
+          <div class="process-num">2</div>
+          <div><h4 style="margin-bottom:4px;">Submit Application</h4><p class="text-secondary text-sm">Fill out the multi-step loan form and upload your documents.</p></div>
+        </div>
+        <div class="process-connector"></div>
+        <div class="process-step">
+          <div class="process-num">3</div>
+          <div><h4 style="margin-bottom:4px;">Rule Engine Evaluation</h4><p class="text-secondary text-sm">All 5 rules checked in parallel: credit score, income, age, existing loans, and govt. verification.</p></div>
+        </div>
+        <div class="process-connector"></div>
+        <div class="process-step">
+          <div class="process-num">4</div>
+          <div><h4 style="margin-bottom:4px;">System Suggestion Generated</h4><p class="text-secondary text-sm">System suggests eligibility based on rule results—not the final decision.</p></div>
+        </div>
+        <div class="process-connector"></div>
+        <div class="process-step">
+          <div class="process-num">5</div>
+          <div><h4 style="margin-bottom:4px;">Admin Review & Final Decision</h4><p class="text-secondary text-sm">Admin reviews everything and makes the final Approve/Reject decision.</p></div>
+        </div>
+        <div class="process-connector"></div>
+        <div class="process-step">
+          <div class="process-num">6</div>
+          <div><h4 style="margin-bottom:4px;">Dashboard Notification</h4><p class="text-secondary text-sm">You receive an instant notification in your dashboard with the outcome.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2 style="font-size: 2.2rem; margin-bottom: 16px;">Ready to Apply?</h2>
+    <p class="text-secondary" style="margin-bottom: 32px;">Join thousands who've experienced transparent, rule-based loan processing.</p>
+    <a href="auth.html?mode=register" class="btn btn-primary btn-lg">Get Started Today</a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2024 LoanApp — Web-Based Loan Approval System. Built with Rule Engine Technology.</p>
+      <p style="margin-top:8px;">Default Admin: <code style="color:var(--primary-light)">admin@loanapp.com</code> / <code style="color:var(--primary-light)">admin123</code></p>
+    </div>
+  </footer>
+  <script src="js/chat.js"></script>
+</body>
+</html>

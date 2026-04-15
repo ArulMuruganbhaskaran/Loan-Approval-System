@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review Application – Admin – LoanApp</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .review-layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+    .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; transition: var(--transition); }
+    .back-link:hover { color: var(--text-primary); }
+    .admin-badge { background: rgba(99,102,241,0.15); color: var(--primary-light); border: 1px solid rgba(99,102,241,0.3); padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .already-decided { background: var(--bg-elevated); border-radius: var(--radius-lg); padding: 28px; text-align: center; border: 1px solid var(--border); }
+    @media(max-width:900px){ .review-layout { grid-template-columns: 1fr; } }
+  </style>
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="admin.html" class="nav-logo"> LoanApp</a>
+      <div class="nav-links">
+        <span class="admin-badge">👨‍💼 Admin Panel</span>
+        <button class="btn btn-ghost btn-sm" onclick="clearAuth();window.location.href='/auth.html'">Logout</button>
+      <button id="theme-toggle" class="btn btn-ghost" style="padding:10px; border-radius:50%; margin-left: 10px; display:inline-flex; align-items:center; justify-content:center;"></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="container">
+      <a href="admin.html" class="back-link">← Back to Dashboard</a>
+      <div id="review-page">
+        <div class="spinner-container"><div class="spinner spinner-lg"></div><p>Loading application…</p></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container"><p>© 2024 LoanApp — Administrator Panel</p></div></footer>
+  <script src="js/api.js"></script>
+  <script src="js/admin-review.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

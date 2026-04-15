@@ -1,0 +1,392 @@
+# 🏦 LoanApp — Loan Approval System
+## Full Project Report
+
+---
+
+## 1. Project Overview
+
+**LoanApp** is a full-stack, web-based **Loan Approval System** that automates the end-to-end loan application lifecycle — from user registration, multi-step application submission, government identity verification, rule-based eligibility evaluation, EMI calculation, to final admin approval or rejection.
+
+The system is designed to be transparent, rule-driven, and secure, providing both applicants and administrators with a real-time dashboard to track loan status.
+
+---
+
+## 2. Technology Stack
+
+| Layer | Technology |
+|---|---|
+| **Backend Runtime** | Node.js |
+| **Web Framework** | Express.js |
+| **Database** | SQLite3 (via `sqlite3` npm package) |
+| **Authentication** | JWT (JSON Web Tokens) + bcryptjs (password hashing) |
+| **File Uploads** | Multer (handles ID/Income/Address proof documents) |
+| **Frontend** | Vanilla HTML5, CSS3, JavaScript |
+| **Environment Config** | dotenv (`.env` file) |
+| **Server Port** | 3000 (default) |
+
+---
+
+## 3. System Architecture
+
+```
+User Browser
+    │
+    ▼
+Express.js Server (server.js) — Port 3000
+    │
+    ├── /api/auth        → Registration & Login (JWT issued)
+    ├── /api/loans       → Submit & view loan applications
+    ├── /api/admin       → Admin panel: approve/reject loans
+    ├── /api/notifications → User notifications
+    ├── /api/chat        → AI chatbot assistant
+    └── /api/demo/test-ids → Lists valid demo Government IDs
+    │
+    ├── engine/
+    │   ├── rule-engine.js     → 5 parallel eligibility rules
+    │   ├── calculator.js      → EMI & repayment schedule
+    │   └── verification.js    → Government identity check
+    │
+    ├── database/
+    │   ├── init.js            → SQLite schema + admin seed
+    │   └── govt-mock.js       → Mock Govt citizen database
+    │
+    └── public/                → Frontend HTML pages
+        ├── index.html         → Landing page
+        ├── auth.html          → Login / Register
+        ├── dashboard.html     → User dashboard
+        ├── apply.html         → Multi-step loan application form
+        ├── loan-details.html  → Individual loan result
+        ├── admin.html         → Admin panel
+        └── admin-review.html  → Admin loan review page
+```
+
+---
+
+## 4. User Roles
+
+| Role | Credentials | Permissions |
+|---|---|---|
+| **Regular User** | Register with email/password | Apply for loans, view own applications, receive notifications |
+| **Admin** | `admin@loanapp.com` / `admin123` | View ALL applications, approve/reject, review rule results |
+
+---
+
+## 5. Loan Application — Input Fields
+
+The application form has **5 Steps**:
+
+### Step 1: Personal Information
+| Field | Type | Required | Description |
+|---|---|---|---|
+| Full Name | Text | ✅ Yes | Applicant's full name as per ID |
+| Age | Number | ✅ Yes | Applicant's age (18–70 range in UI) |
+| Phone Number | Tel | ✅ Yes | 10-digit mobile number |
+| Government ID Number | Text | ✅ Yes | Aadhaar or PAN card number (e.g., `AADH001122`) |
+| Current Address | Textarea | Optional | House No., Street, City, State, PIN |
+
+### Step 2: Financial Information
+| Field | Type | Required | Description |
+|---|---|---|---|
+| Annual Income (₹) | Number | ✅ Yes | Total yearly income in Indian Rupees |
+| Employment Type | Dropdown | ✅ Yes | Salaried / Self Employed / Business Owner / Govt Employee / Retired |
+| Credit Score | Number | ✅ Yes | Score between 300–900 |
+| Number of Existing Loans | Number | Optional | Active loans (default: 0) |
+
+### Step 3: Loan Details
+| Field | Type | Required | Description |
+|---|---|---|---|
+| Loan Amount (₹) | Number | ✅ Yes | Min ₹10,000 — Max ₹1,00,00,000 (1 Crore) |
+| Tenure (Months) | Dropdown | ✅ Yes | 12 / 24 / 36 / 48 / 60 / 84 / 120 / 180 / 240 / 360 months |
+| Loan Purpose | Dropdown | ✅ Yes | Home Purchase / Renovation / Vehicle / Education / Medical / Business / Debt / Personal / Other |
+
+### Step 4: Documents Upload
+| Document | Format | Required |
+|---|---|---|
+| ID Proof (Aadhaar / PAN) | JPG, PNG, PDF (max 50MB) | ✅ Yes |
+| Income Proof (Salary Slip / ITR) | JPG, PNG, PDF (max 50MB) | ✅ Yes |
+| Address Proof | JPG, PNG, PDF (max 50MB) | Optional |
+
+### Step 5: Review & Submit
+- Summary of all entered data for final verification before submission.
+
+---
+
+## 6. Eligibility Rule Engine (5 Rules)
+
+Once submitted, the application is processed **automatically in the background** using 5 rules evaluated **in parallel**:
+
+---
+
+### Rule 1: Credit Score ✅ / ❌
+
+| Credit Score | Result | Label |
+|---|---|---|
+| ≥ 750 | ✅ **PASS** | Excellent |
+| 650 – 749 | ✅ **PASS** | Good |
+| 500 – 649 | ❌ **FAIL** | Poor |
+| < 500 | ❌ **FAIL** | Very Poor |
+
+> **Minimum threshold: 650**
+
+---
+
+### Rule 2: Income Sufficiency ✅ / ❌
+
+The system estimates monthly EMI at **10% per annum** and checks:
+
+```
+Monthly Income ÷ Estimated EMI ≥ 3×
+```
+
+| Income-to-EMI Ratio | Result |
+|---|---|
+| ≥ 3× | ✅ **PASS** — Income is sufficient |
+| < 3× | ❌ **FAIL** — Income too low for the EMI |
+
+**Example:** Loan ₹5,00,000 for 60 months → EMI ≈ ₹10,624. Monthly income must be ≥ ₹31,872.
+
+---
+
+### Rule 3: Age Eligibility ✅ / ❌
+
+| Age | Result |
+|---|---|
+| 21 – 65 years | ✅ **PASS** |
+| < 21 years | ❌ **FAIL** — Too young |
+| > 65 years | ❌ **FAIL** — Exceeds maximum age |
+
+> **Eligible range: 21 to 65 years**
+
+---
+
+### Rule 4: Existing Loans ✅ / ❌
+
+| Existing Active Loans | Result |
+|---|---|
+| 0 – 2 loans | ✅ **PASS** |
+| 3 or more loans | ❌ **FAIL** — Too many active loans |
+
+> **Maximum allowed: 2 existing loans**
+
+---
+
+### Rule 5: Government Verification ✅ / ❌
+
+The Government ID Number entered is checked against a **mock government citizen database**.
+
+| Government ID Status | Result |
+|---|---|
+| ID found and verified | ✅ **PASS** |
+| ID not found / blacklisted | ❌ **FAIL** |
+
+**Valid Test IDs (for demo/testing):**
+
+| Government ID | Name | City |
+|---|---|---|
+| `AADH001122` | Rajesh Kumar | Mumbai |
+| `AADH003344` | Priya Sharma | Delhi |
+| `AADH005566` | Amit Patel | Ahmedabad |
+| `AADH007788` | Sunita Reddy | Hyderabad |
+| `AADH009900` | Vikram Singh | Jaipur |
+| `PAN00112233` | Ananya Iyer | Chennai |
+| `PAN00445566` | Ravi Menon | Kochi |
+| `PAN00778899` | Deepa Nair | Bangalore |
+| `AADH112233` | Sanjay Verma | Lucknow |
+| `AADH445566` | Kavitha Rao | Pune |
+| `AADH778899` | Manoj Gupta | Kolkata |
+| `PAN11223344` | Rekha Pillai | Trivandrum |
+| `AADH000001` | Test User One | Test City |
+| `AADH000002` | Test User Two | Test Town |
+
+**Invalid/Blacklisted IDs (will FAIL verification):**
+
+| Government ID | Status |
+|---|---|
+| `FAKE000001` | ❌ Blacklisted / Not Verified |
+| `FAKE000002` | ❌ Blacklisted / Not Verified |
+| Any other ID not in database | ❌ Fails |
+
+---
+
+## 7. System Suggestion Logic
+
+After all 5 rules run, the system calculates an **overall suggestion** based on how many rules passed and which ones failed:
+
+| Rules Passed | Critical Rules Failed? | System Suggestion |
+|---|---|---|
+| 5 out of 5 | None | 🟢 **Strongly Eligible** |
+| 4 out of 5 | None | 🟢 **Eligible** |
+| 3 out of 5 | None | 🟡 **Marginally Eligible** |
+| Any count | Credit Score OR Age OR Govt Verification failed | 🔴 **Not Eligible** |
+
+> **Critical Rules** (failure = automatic "Not Eligible"): Credit Score, Age, Government Verification
+
+---
+
+## 8. ✅ Inputs That WILL Lead to Loan Approval
+
+To get **"Strongly Eligible"** (best chance of admin approval), provide:
+
+| Field | Value to Provide |
+|---|---|
+| **Age** | Between **21 and 65** years (e.g., 30) |
+| **Credit Score** | **≥ 750** (Excellent) or at least ≥ 650 |
+| **Annual Income** | High enough so monthly income ÷ EMI **≥ 3×** |
+| **Existing Loans** | **0, 1, or 2** |
+| **Government ID** | Use any **valid ID** from the list above (e.g., `AADH001122`) |
+| **Loan Amount** | Between ₹10,000 and ₹1 Crore |
+| **Tenure** | Any valid option (longer tenure = smaller EMI = easier to qualify) |
+
+### ✅ Example — Guaranteed Approval Application
+
+| Field | Value |
+|---|---|
+| Age | 30 |
+| Credit Score | 780 |
+| Annual Income | ₹10,00,000 (Monthly: ₹83,333) |
+| Existing Loans | 0 |
+| Govt ID | `AADH001122` |
+| Loan Amount | ₹5,00,000 |
+| Tenure | 60 months |
+
+→ EMI ≈ ₹10,624 | Income Ratio = 7.84× ✅ | All 5 rules PASS → **"Strongly Eligible"**
+
+---
+
+## 9. ❌ Inputs That WILL Lead to Loan Rejection
+
+Any **ONE** of the following will cause failure:
+
+| Input | Value That FAILS | Rule Failed |
+|---|---|---|
+| **Credit Score** | **< 650** (e.g., 500, 400) | Rule 1: Credit Score |
+| **Age** | **< 21** or **> 65** (e.g., 18 or 70) | Rule 3: Age |
+| **Government ID** | Any ID **not in the database** OR `FAKE000001` / `FAKE000002` | Rule 5: Govt Verification |
+| **Existing Loans** | **3 or more** (e.g., 4) | Rule 4: Existing Loans |
+| **Income too low** | Monthly income < 3× EMI (e.g., ₹20,000/month but EMI is ₹10,000 → only 2× ❌) | Rule 2: Income Sufficiency |
+
+### ❌ Example — Guaranteed Rejection Application
+
+| Field | Value |
+|---|---|
+| Age | 68 (> 65 → Age rule FAIL) |
+| Credit Score | 450 (< 650 → Credit FAIL) |
+| Annual Income | ₹1,80,000 (₹15,000/month, too low) |
+| Existing Loans | 4 (> 2 → FAIL) |
+| Govt ID | `FAKE000001` (not verified → FAIL) |
+
+→ All 5 rules FAIL → **"Not Eligible"**
+
+---
+
+## 10. Interest Rate Calculation
+
+The interest rate is determined automatically based on the applicant's **credit score**:
+
+| Credit Score | Interest Rate (per annum) |
+|---|---|
+| ≥ 750 | **8.5%** (Best rate - Excellent) |
+| 700 – 749 | **10.0%** (Good) |
+| 650 – 699 | **12.5%** (Fair) |
+| 600 – 649 | **15.0%** (Poor) |
+| < 600 | **18.0%** (Very Poor) |
+
+**Additional adjustments:**
+- Loan > ₹50 Lakh: +0.50%
+- Loan > ₹20 Lakh but ≤ ₹50 Lakh: +0.25%
+
+**EMI Formula (Reducing Balance Method):**
+```
+EMI = P × r × (1+r)^n / ((1+r)^n - 1)
+
+Where:
+  P = Principal (Loan Amount)
+  r = Monthly interest rate (Annual Rate ÷ 12 ÷ 100)
+  n = Tenure in months
+```
+
+---
+
+## 11. Application Status Flow
+
+```
+User Submits Application
+        │
+        ▼
+  Status: "pending"
+        │
+        ▼
+Background Processing (Govt Verification + Rule Engine + EMI Calc)
+        │
+        ▼
+  Status: "under_review"
+  System Suggestion: Strongly Eligible / Eligible / Marginally Eligible / Not Eligible
+        │
+        ▼
+  Admin Reviews Application
+        │
+    ┌───┴───┐
+    ▼       ▼
+approved   rejected
+```
+
+---
+
+## 12. Database Schema (Tables)
+
+| Table | Purpose |
+|---|---|
+| `users` | Stores user accounts (name, email, hashed password, role) |
+| `loan_applications` | Main table for all loan applications |
+| `documents` | Uploaded files (ID proof, income proof, address proof) |
+| `rule_results` | Result of each of the 5 rules per application |
+| `verification_results` | Government ID verification result |
+| `loan_calculations` | EMI, total interest, total payment per loan |
+| `notifications` | In-app alerts sent to users |
+
+---
+
+## 13. API Endpoints Summary
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | None | Register new user |
+| POST | `/api/auth/login` | None | Login, returns JWT token |
+| POST | `/api/loans` | User JWT | Submit loan application |
+| GET | `/api/loans` | User JWT | Get all user's loans |
+| GET | `/api/loans/:id` | User JWT | Get single loan with all rule details |
+| GET | `/api/admin/loans` | Admin JWT | Get all applications |
+| POST | `/api/admin/loans/:id/review` | Admin JWT | Approve or reject a loan |
+| GET | `/api/notifications` | User JWT | Get user notifications |
+| GET | `/api/demo/test-ids` | None | Get list of valid demo Government IDs |
+
+---
+
+## 14. Security Features
+
+- **Password Hashing**: All passwords stored using `bcryptjs` (10 salt rounds)
+- **JWT Authentication**: Stateless token-based auth, tokens required for all protected routes
+- **File Validation**: Only `.jpg`, `.jpeg`, `.png`, `.pdf` files accepted for uploads
+- **Input Validation**: Amount range, tenure range, and required field checks on backend
+- **Role-Based Access Control**: Admin routes protected by `role === 'admin'` middleware check
+
+---
+
+## 15. Frontend Pages Summary
+
+| Page | File | Purpose |
+|---|---|---|
+| Landing Page | `index.html` | Marketing homepage |
+| Login / Register | `auth.html` | Authentication |
+| User Dashboard | `dashboard.html` | View loan history & notifications |
+| Apply for Loan | `apply.html` | 5-step loan application form |
+| Loan Details | `loan-details.html` | View rules, EMI, decision for a loan |
+| Admin Panel | `admin.html` | Admin: list all applications |
+| Admin Review | `admin-review.html` | Admin: approve/reject individual loans |
+
+---
+
+## 16. Quick Summary for Report
+
+> **LoanApp** is a Node.js + SQLite web application where users register, apply for loans through a 5-step form, and receive an automated eligibility decision based on 5 rules: Credit Score (min 650), Age (21–65), Income (≥ 3× EMI), Existing Loans (≤ 2), and Government ID Verification (must be in mock database). The system calculates EMI using a reducing balance formula with credit-score-based interest rates (8.5% to 18%). After automated scoring, an admin reviews and makes the final approval or rejection decision.
+

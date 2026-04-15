@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Details – LoanApp</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; transition: var(--transition); }
+    .back-link:hover { color: var(--text-primary); }
+    .layout-cols { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    .verification-card { padding: 20px; border-radius: var(--radius-md); border: 1px solid; }
+    .verification-card.verified { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.06); }
+    .verification-card.unverified { border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.06); }
+    .schedule-table { font-size: 0.82rem; }
+    .schedule-table th { font-size: 0.72rem; }
+    .schedule-toggle { display: block; margin-top: 16px; }
+    #schedule-body { display: none; max-height: 300px; overflow-y: auto; }
+    .loan-timeline { display: flex; flex-direction: column; gap: 0; }
+    .timeline-item { display: flex; gap: 16px; }
+    .timeline-line { display: flex; flex-direction: column; align-items: center; }
+    .timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); flex-shrink: 0; margin-top: 5px; }
+    .timeline-connector { width: 2px; flex: 1; background: var(--border); margin: 4px 0; min-height: 30px; }
+    .timeline-content { padding-bottom: 24px; }
+    .timeline-title { font-weight: 600; font-size: 0.9rem; }
+    .timeline-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .admin-decision-box { border-radius: var(--radius-lg); padding: 24px; border: 2px solid; text-align: center; }
+    .admin-decision-box.approved { border-color: var(--accent-green); background: rgba(16,185,129,0.06); }
+    .admin-decision-box.rejected { border-color: var(--danger); background: rgba(239,68,68,0.06); }
+    @media(max-width:900px) { .layout-cols { grid-template-columns: 1fr; } }
+  </style>
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="dashboard.html" class="nav-logo"> LoanApp</a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="apply.html" class="nav-link">Apply</a>
+        <button class="btn btn-ghost btn-sm" onclick="clearAuth();window.location.href='/auth.html'">Logout</button>
+      <button id="theme-toggle" class="btn btn-ghost" style="padding:10px; border-radius:50%; margin-left: 10px; display:inline-flex; align-items:center; justify-content:center;"></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="container">
+      <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+      <div id="page-content">
+        <div class="spinner-container"><div class="spinner spinner-lg"></div><p>Loading loan details…</p></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container"><p>© 2024 LoanApp</p></div></footer>
+  <script src="js/api.js"></script>
+  <script src="js/loan-details.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply for Loan – LoanApp</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .apply-wrapper { max-width: 760px; margin: 0 auto; }
+
+    /* Step panels — override global .card opacity:0 animation */
+    .step-panel {
+      display: none;
+    }
+    .step-panel.active {
+      display: block;
+      animation: stepFadeIn 0.4s ease both;
+    }
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    /* Cards inside step panels must always be fully visible */
+    .step-panel .card,
+    .step-panel.active .card {
+      opacity: 1 !important;
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .steps-wrap { padding: 32px 0 48px; }
+    .form-section-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+    .form-section-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 28px; }
+    .nav-buttons { display: flex; gap: 12px; justify-content: space-between; margin-top: 32px; }
+    .test-ids-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px; font-size: 0.82rem; }
+    .test-ids-box strong { color: var(--primary-light); }
+    .doc-upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .doc-item { }
+    .doc-label-text { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; display: block; }
+    .review-table { width: 100%; }
+    .review-table tr td:first-child { color: var(--text-muted); font-size: 0.85rem; padding: 8px 0; width: 45%; }
+    .review-table tr td:last-child { font-weight: 600; color: var(--text-primary); font-size: 0.9rem; }
+    .review-section { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 16px; }
+    .review-section-head { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary-light); margin-bottom: 12px; }
+  </style>
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="dashboard.html" class="nav-logo"> LoanApp</a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="apply.html" class="nav-link active">Apply</a>
+        <button class="btn btn-ghost btn-sm" onclick="clearAuth();window.location.href='/auth.html'">Logout</button>
+      <button id="theme-toggle" class="btn btn-ghost" style="padding:10px; border-radius:50%; margin-left: 10px; display:inline-flex; align-items:center; justify-content:center;"></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="apply-wrapper container">
+      <h1 style="margin-bottom:4px;">Loan Application</h1>
+      <p class="text-secondary mb-xl">Fill out all steps carefully. Your details will be verified and evaluated.</p>
+
+      <!-- Step Indicator -->
+      <div class="steps-wrap">
+        <div class="steps-container" id="steps-indicator"></div>
+      </div>
+
+      <!-- Step 1: Personal Info -->
+      <div class="card step-panel active" id="step-1">
+        <div class="form-section-title">👤 Personal Information</div>
+        <div class="form-section-desc">Provide your personal details as per your government-issued ID.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s1-name">Full Name <span>*</span></label>
+            <input type="text" id="s1-name" class="form-input" placeholder="As per ID" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s1-age">Age <span>*</span></label>
+            <input type="number" id="s1-age" class="form-input" placeholder="e.g., 30" min="18" max="70" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s1-phone">Phone Number <span>*</span></label>
+            <input type="tel" id="s1-phone" class="form-input" placeholder="9876543210" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s1-id">Government ID Number <span>*</span></label>
+            <input type="text" id="s1-id" class="form-input" placeholder="e.g., AADH001122" style="text-transform:uppercase;" />
+          </div>
+        </div>
+        <div id="test-ids-container" class="test-ids-box" style="display:none;">
+          <strong> Valid Test IDs for Demo:</strong> <span id="test-ids-list"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="s1-address">Current Address</label>
+          <textarea id="s1-address" class="form-textarea" placeholder="House No., Street, City, State, PIN" rows="3"></textarea>
+        </div>
+        <div class="nav-buttons">
+          <div></div>
+          <button class="btn btn-primary" onclick="nextStep(1)">Next: Financial Info →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Financial Info -->
+      <div class="card step-panel" id="step-2">
+        <div class="form-section-title">💼 Financial Information</div>
+        <div class="form-section-desc">Your financial details determine your loan eligibility.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s2-income">Annual Income (₹) <span>*</span></label>
+            <input type="number" id="s2-income" class="form-input" placeholder="e.g., 600000" min="0" />
+            <div class="form-hint" id="monthly-income-hint"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s2-employment">Employment Type <span>*</span></label>
+            <select id="s2-employment" class="form-select">
+              <option value="">Select type…</option>
+              <option value="salaried">Salaried</option>
+              <option value="self_employed">Self Employed</option>
+              <option value="business">Business Owner</option>
+              <option value="government">Government Employee</option>
+              <option value="retired">Retired</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s2-credit">Credit Score <span>*</span></label>
+            <input type="number" id="s2-credit" class="form-input" placeholder="300–900" min="300" max="900" />
+            <div class="form-hint" id="credit-hint"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s2-existing">Number of Existing Loans</label>
+            <input type="number" id="s2-existing" class="form-input" placeholder="0" min="0" max="10" value="0" />
+          </div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Next: Loan Details →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Loan Details -->
+      <div class="card step-panel" id="step-3">
+        <div class="form-section-title"> Loan Details</div>
+        <div class="form-section-desc">Specify the loan amount, purpose, and repayment tenure.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s3-amount">Loan Amount (₹) <span>*</span></label>
+            <input type="number" id="s3-amount" class="form-input" placeholder="e.g., 500000" min="10000" max="10000000" />
+            <div class="form-hint">Min: ₹10,000 | Max: ₹1 Crore</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s3-tenure">Tenure (Months) <span>*</span></label>
+            <select id="s3-tenure" class="form-select">
+              <option value="">Select tenure…</option>
+              <option value="12">12 months (1 Year)</option>
+              <option value="24">24 months (2 Years)</option>
+              <option value="36">36 months (3 Years)</option>
+              <option value="48">48 months (4 Years)</option>
+              <option value="60">60 months (5 Years)</option>
+              <option value="84">84 months (7 Years)</option>
+              <option value="120">120 months (10 Years)</option>
+              <option value="180">180 months (15 Years)</option>
+              <option value="240">240 months (20 Years)</option>
+              <option value="360">360 months (30 Years)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="s3-purpose">Loan Purpose <span>*</span></label>
+          <select id="s3-purpose" class="form-select">
+            <option value="">Select purpose…</option>
+            <option value="Home Purchase">Home Purchase</option>
+            <option value="Home Renovation">Home Renovation</option>
+            <option value="Vehicle Purchase">Vehicle Purchase</option>
+            <option value="Education">Education</option>
+            <option value="Medical Emergency">Medical Emergency</option>
+            <option value="Business Expansion">Business Expansion</option>
+            <option value="Debt Consolidation">Debt Consolidation</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <!-- EMI Preview -->
+        <div id="emi-preview" class="card" style="background:var(--bg-elevated);display:none;margin-top:8px;">
+          <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;"> Estimated EMI Preview</div>
+          <div class="emi-summary">
+            <div class="emi-item"><div class="emi-label">Monthly EMI</div><div class="emi-value primary" id="prev-emi">—</div></div>
+            <div class="emi-item"><div class="emi-label">Total Interest</div><div class="emi-value orange" id="prev-interest">—</div></div>
+            <div class="emi-item"><div class="emi-label">Total Payment</div><div class="emi-value green" id="prev-total">—</div></div>
+          </div>
+          <div class="text-xs text-muted text-center">*Estimated at ~10% p.a. Actual rate based on credit score.</div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Next: Documents →</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Documents -->
+      <div class="card step-panel" id="step-4">
+        <div class="form-section-title">📄 Document Upload</div>
+        <div class="form-section-desc">Upload clear copies of required documents (JPG, PNG, or PDF, max 5MB each).</div>
+        <div class="doc-upload-grid">
+          <div class="doc-item">
+            <span class="doc-label-text"><svg style="vertical-align: middle; margin-right: 4px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path><path d="M12 11h6"></path><path d="M12 15h4"></path><circle cx="7" cy="13" r="2"></circle></svg> ID Proof (Aadhaar/PAN) <span style="color:var(--danger)">*</span></span>
+            <label class="file-upload-area" id="id-proof-label" for="doc-id-proof">
+              <input type="file" id="doc-id-proof" accept=".jpg,.jpeg,.png,.pdf" onchange="handleFile(this,'id-proof-label','id-proof-name')" />
+              <div class="file-upload-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path><path d="M12 11h6"></path><path d="M12 15h4"></path><circle cx="7" cy="13" r="2"></circle></svg></div>
+              <div class="file-upload-text">Drop file or <strong>Browse</strong></div>
+              <div class="file-info" id="id-proof-name">No file selected</div>
+            </label>
+          </div>
+          <div class="doc-item">
+            <span class="doc-label-text"><svg style="vertical-align: middle; margin-right: 4px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> Income Proof (Salary Slip/ITR) <span style="color:var(--danger)">*</span></span>
+            <label class="file-upload-area" id="income-proof-label" for="doc-income-proof">
+              <input type="file" id="doc-income-proof" accept=".jpg,.jpeg,.png,.pdf" onchange="handleFile(this,'income-proof-label','income-proof-name')" />
+              <div class="file-upload-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></div>
+              <div class="file-upload-text">Drop file or <strong>Browse</strong></div>
+              <div class="file-info" id="income-proof-name">No file selected</div>
+            </label>
+          </div>
+          <div class="doc-item">
+            <span class="doc-label-text"><svg style="vertical-align: middle; margin-right: 4px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> Address Proof</span>
+            <label class="file-upload-area" id="address-proof-label" for="doc-address-proof">
+              <input type="file" id="doc-address-proof" accept=".jpg,.jpeg,.png,.pdf" onchange="handleFile(this,'address-proof-label','address-proof-name')" />
+              <div class="file-upload-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></div>
+              <div class="file-upload-text">Drop file or <strong>Browse</strong></div>
+              <div class="file-info" id="address-proof-name">No file selected</div>
+            </label>
+          </div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(4)">Review & Submit →</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Review & Submit -->
+      <div class="card step-panel" id="step-5">
+        <div class="form-section-title"> Review Your Application</div>
+        <div class="form-section-desc">Please review all details before submitting.</div>
+        <div id="review-content"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevStep(5)">← Back</button>
+          <button class="btn btn-primary btn-lg" id="submit-btn" onclick="submitApplication()">
+            <span id="submit-text"> Submit Application</span>
+            <span id="submit-spin" class="spinner hidden"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container"><p>© 2024 LoanApp</p></div></footer>
+  <script src="js/api.js"></script>
+  <script src="js/apply.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

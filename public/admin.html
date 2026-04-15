@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – LoanApp</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .filter-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-bar input { flex: 1; min-width: 200px; }
+    .filter-btn { padding: 8px 16px; border-radius: var(--radius-full); font-size: 0.82rem; font-weight: 600; border: 1.5px solid var(--border); background: var(--bg-elevated); color: var(--text-secondary); cursor: pointer; transition: var(--transition); }
+    .filter-btn.active { border-color: var(--primary); background: rgba(99,102,241,0.12); color: var(--primary-light); }
+    .filter-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+    .admin-badge { background: rgba(99,102,241,0.15); color: var(--primary-light); border: 1px solid rgba(99,102,241,0.3); padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .rules-mini { display: flex; gap: 4px; flex-wrap: wrap; }
+    .rule-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .rule-dot.pass { background: var(--accent-green); }
+    .rule-dot.fail { background: var(--danger); }
+    .action-btn { padding: 6px 14px; font-size: 0.8rem; font-weight: 600; border-radius: var(--radius-sm); transition: var(--transition); text-decoration: none; display: inline-block; }
+    .action-review { background: rgba(99,102,241,0.12); color: var(--primary-light); border: 1px solid rgba(99,102,241,0.25); }
+    .action-review:hover { background: rgba(99,102,241,0.25); }
+    #empty-state { text-align:center; padding: 60px; color: var(--text-muted); display: none; }
+  </style>
+  <script src="js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="admin.html" class="nav-logo"> LoanApp</a>
+      <div class="nav-links">
+        <span class="admin-badge">👨‍💼 Admin Panel</span>
+        <div class="nav-avatar" id="admin-avatar">A</div>
+        <span class="text-sm font-semibold" id="admin-name">Admin</span>
+        <button class="btn btn-ghost btn-sm" onclick="clearAuth();window.location.href='/auth.html'">Logout</button>
+      <button id="theme-toggle" class="btn btn-ghost" style="padding:10px; border-radius:50%; margin-left: 10px; display:inline-flex; align-items:center; justify-content:center;"></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="container">
+      <!-- Header -->
+      <div class="dashboard-header flex-between mb-xl">
+        <div>
+          <p class="dashboard-greeting">Administrator</p>
+          <h1 class="dashboard-title">Loan Management Dashboard</h1>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-4 mb-xl">
+        <div class="stat-card indigo"><div class="stat-icon indigo"></div><div class="stat-label">Total Applications</div><div class="stat-value" id="st-total">—</div></div>
+        <div class="stat-card orange"><div class="stat-icon orange">⏳</div><div class="stat-label">Awaiting Decision</div><div class="stat-value" id="st-review">—</div></div>
+        <div class="stat-card green"><div class="stat-icon green"></div><div class="stat-label">Approved</div><div class="stat-value" id="st-approved">—</div></div>
+        <div class="stat-card red"><div class="stat-icon red"></div><div class="stat-label">Rejected</div><div class="stat-value" id="st-rejected">—</div></div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-2 mb-xl" style="align-items: start;">
+        
+        <!-- Status Chart -->
+        <div class="card" style="padding: 20px;">
+          <h2 style="font-size: 1.1rem; margin-bottom: 20px;">Pipeline Overview</h2>
+          <div style="position: relative; height: 260px; width: 100%;">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Purpose Chart -->
+        <div class="card" style="padding: 20px;">
+          <h2 style="font-size: 1.1rem; margin-bottom: 20px;">Applications by Purpose</h2>
+          <div style="position: relative; height: 260px; width: 100%;">
+            <canvas id="purposeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card mb-md" style="padding: 20px;">
+        <div class="flex-between flex-wrap" style="gap: 16px;">
+          <h2 style="font-size: 1.1rem; margin: 0;">Filter Applications</h2>
+          <div class="filter-bar" style="margin-bottom: 0; flex: 1; justify-content: flex-end;">
+            <input type="text" class="form-input" id="search-input" placeholder="Search by name, email, purpose, or ID…" oninput="filterLoans()" style="max-width: 300px;" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="filter-btn active" data-status="all" onclick="setFilter(this)">All</button>
+              <button class="filter-btn" data-status="pending" onclick="setFilter(this)">Pending</button>
+              <button class="filter-btn" data-status="under_review" onclick="setFilter(this)">Under Review</button>
+              <button class="filter-btn" data-status="approved" onclick="setFilter(this)">Approved</button>
+              <button class="filter-btn" data-status="rejected" onclick="setFilter(this)">Rejected</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications Table -->
+      <div class="table-wrapper" id="table-wrapper">
+        <div class="spinner-container" style="padding:48px;"><div class="spinner spinner-lg"></div><p>Loading applications…</p></div>
+      </div>
+      <div id="empty-state"><div style="font-size:2.5rem;margin-bottom:12px;">📭</div><p>No applications found matching your filters.</p></div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container"><p>© 2024 LoanApp — Administrator Panel</p></div></footer>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
